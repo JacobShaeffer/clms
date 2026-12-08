@@ -169,9 +169,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
     t.index ["library_change_id"], name: "index_library_change_targets_on_library_change_id"
     t.index ["resource_key"], name: "index_library_change_targets_on_resource_key"
     t.index ["target_kind", "target_id"], name: "index_library_change_targets_on_kind_and_target"
-    t.check_constraint "effect::text = ANY (ARRAY['new'::character varying::text, 'moved'::character varying::text, 'removed'::character varying::text])", name: "library_change_targets_effect"
+    t.check_constraint "effect::text = ANY (ARRAY['new'::character varying, 'moved'::character varying, 'removed'::character varying]::text[])", name: "library_change_targets_effect"
     t.check_constraint "target_kind::text = 'folder'::text AND content_id IS NULL OR target_kind::text = 'content'::text AND content_id IS NOT NULL", name: "library_change_targets_identifier_shape"
-    t.check_constraint "target_kind::text = ANY (ARRAY['folder'::character varying::text, 'content'::character varying::text])", name: "library_change_targets_kind"
+    t.check_constraint "target_kind::text = ANY (ARRAY['folder'::character varying, 'content'::character varying]::text[])", name: "library_change_targets_kind"
   end
 
   create_table "library_changes", force: :cascade do |t|
@@ -193,7 +193,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_19_120000) do
     t.index ["library_version_id"], name: "index_library_changes_on_library_version_id"
     t.index ["undone_by_id"], name: "index_library_changes_on_undone_by_id"
     t.index ["user_id"], name: "index_library_changes_on_user_id"
-    t.check_constraint "action_type::text = ANY (ARRAY['add_folder'::character varying::text, 'add_content'::character varying::text, 'move_folder'::character varying::text, 'move_content'::character varying::text, 'remove_folder'::character varying::text, 'remove_content'::character varying::text, 'duplicate_folder'::character varying::text, 'duplicate_content'::character varying::text])", name: "library_changes_action_type"
+    t.check_constraint "action_type::text = ANY (ARRAY['add_folder'::character varying, 'add_content'::character varying, 'move_folder'::character varying, 'move_content'::character varying, 'remove_folder'::character varying, 'remove_content'::character varying, 'duplicate_folder'::character varying, 'duplicate_content'::character varying]::text[])", name: "library_changes_action_type"
     t.check_constraint "undone_at IS NULL AND undone_by_id IS NULL OR undone_at IS NOT NULL AND undone_by_id IS NOT NULL", name: "library_changes_undo_state"
   end
 
