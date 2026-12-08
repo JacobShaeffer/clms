@@ -63,7 +63,9 @@ class BootstrapStylingTest < ActionDispatch::IntegrationTest
     end
     assert_select "#navbarSupportedContent > ul.navbar-nav.ms-auto > #profile-navigation.nav-item.dropdown" do
       assert_select "button#profile-menu.nav-link.dropdown-toggle[type='button'][data-bs-toggle='dropdown'][aria-expanded='false']", text: "Profile", count: 1
-      assert_select "ul.dropdown-menu.dropdown-menu-end[aria-labelledby='profile-menu'] > li", count: 1
+      assert_select "ul.dropdown-menu.dropdown-menu-end[aria-labelledby='profile-menu']" do
+        assert_select "a.dropdown-item[href='#{edit_user_registration_path}']", text: "Change Password", count: 1
+      end
       assert_select "form[action='#{destroy_user_session_path}'][method='post']" do
         assert_select "input[type='hidden'][name='_method'][value='delete']"
         assert_select "button.dropdown-item[type='submit']", text: "Logout", count: 1

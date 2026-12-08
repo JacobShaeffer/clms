@@ -7,7 +7,7 @@ image: spellhub
 # Deploy to these servers.
 servers:
   web:
-    - 10.212.7.245
+    - 10.173.14.201
   # job:
   #   hosts:
   #     - 192.168.0.1
@@ -40,7 +40,7 @@ registry:
 env:
   secret:
     - RAILS_MASTER_KEY
-    # - POSTGRES_PASSWORD
+    - POSTGRES_PASSWORD
   clear:
     # Set this to the authenticated Grafana Explore URL after configuring logging.
     # ADMIN_LOGS_URL: https://logs.example.com/explore
@@ -55,9 +55,12 @@ env:
     # WEB_CONCURRENCY: 2
 
     # Set Postgres connection settings for production.
-    # POSTGRES_HOST: postgres
-    # POSTGRES_DB: spellhub_production
-    # POSTGRES_USER: spellhub
+    POSTGRES_HOST: 172.18.0.1
+    POSTGRES_DB: spellhub_production
+    POSTGRES_USER: spellhub
+    POSTGRES_CACHE_DB: spellhub_production_cache
+    POSTGRES_QUEUE_DB: spellhub_production_queue
+    POSTGRES_CABLE_DB: spellhub_production_cable
 
     # Match this to any external database server to configure Active Record correctly
     # Use spellhub-db for a db accessory server on same machine via local kamal docker network.
