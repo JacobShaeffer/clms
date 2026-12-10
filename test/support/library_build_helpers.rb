@@ -27,7 +27,7 @@ module LibraryBuildHelpers
   def build_export_content(extension: ".pdf", content_type: "application/pdf", bytes: nil)
     token = SecureRandom.hex(6)
     Content.new(user: @user, title: "Catalog #{token}", display_title: "Display #{token}",
-      description: "Searchable description #{token}", year_of_publication: 2024, additional_notes: 3).tap do |content|
+      description: "Searchable description #{token}", year_of_publication: 2024, additional_notes: "Export notes").tap do |content|
       content.file.attach(io: StringIO.new(bytes || "document #{token}"), filename: "document-#{token}#{extension}", content_type:)
       content.save!
     end

@@ -12,7 +12,9 @@ class LibraryBuilds::ExportTest < ActiveSupport::TestCase
     value = type.metadata.create!(name: "UniqueMetadataTerm", user: @user)
     @content.metadata << value
     build = request_export
-    @content.update!(display_title: "New Display Title", description: "LatestDescription")
+    @content.update!(
+      display_title: "New Display Title", description: "LatestDescription", additional_notes: "Updated notes.\nSecond line."
+    )
     @content.file.attach(io: StringIO.new("replaced bytes"), filename: "../../unsafe document.pdf", content_type: "application/pdf")
     @library.current_version.library_folders.find_by!(name: @root.name).update!(name: "Live Subject")
     @asset.image.attach(io: StringIO.new("new image bytes"), filename: "new.png", content_type: "image/png")
@@ -27,6 +29,7 @@ class LibraryBuilds::ExportTest < ActiveSupport::TestCase
       assert_equal @root.id, db.get_first_value("SELECT parent_id FROM folder WHERE id = ?", @child.id)
       assert_equal "New Display Title", db.get_first_value("SELECT title FROM content")
       assert_equal 2024, db.get_first_value("SELECT year_of_publication FROM content")
+      assert_equal "Updated notes.\nSecond line.", db.get_first_value("SELECT additional_notes FROM content")
       assert_equal 1, db.get_first_value("SELECT count(*) FROM content")
       assert_equal 2, db.get_first_value("SELECT count(*) FROM content_folder")
       assert_equal "launch-destination", db.get_first_value("SELECT module_name FROM module")
@@ -36,8 +39,10 @@ class LibraryBuilds::ExportTest < ActiveSupport::TestCase
       assert_equal [ [ "Future Taxonomy" ] ], db.execute("SELECT type_name FROM metadata_type")
       assert_equal [ [ value.id, "UniqueMetadataTerm" ] ], db.execute("SELECT id,meta_name FROM metadata")
       assert_equal [ [ @content.id, value.id ] ], db.execute("SELECT * FROM content_metadata")
-      assert_equal %w[id title description file_name file_size year_of_publication additional_notes], db.execute("PRAGMA table_info(content)").map { |row| row[1] }
-      assert_equal 1, db.get_first_value("PRAGMA user_version")
+      content_columns = db.execute("PRAGMA table_info(content)")
+      assert_equal %w[id title description file_name file_size year_of_publication additional_notes], content_columns.map { |row| row[1] }
+      assert_equal "TEXT", content_columns.last[2]
+      assert_equal 2, db.get_first_value("PRAGMA user_version")
       assert_empty db.execute("PRAGMA foreign_key_check")
       filename = db.get_first_value("SELECT file_name FROM content")
       refute_includes filename, "/"

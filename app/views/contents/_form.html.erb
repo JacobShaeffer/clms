@@ -78,6 +78,11 @@
 		<%= form.number_field :year_of_publication, class: "form-control" %>
 	</div>
 
+	<div class="mb-3">
+		<%= form.label :additional_notes, "Additional Notes", class: "form-label" %>
+		<%= form.text_area :additional_notes, class: "form-control", rows: 4 %>
+	</div>
+
 	<% if can_choose_file %>
 		<div class="mb-3">
 			<%= form.label :file, content.persisted? ? "Choose New File" : "File", class: "form-label" %>

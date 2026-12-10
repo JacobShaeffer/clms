@@ -495,7 +495,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
       assert_select "input.form-control[name='filters[updated_at][from]']"
       assert_select "input.form-control[name='filters[updated_at][to]']"
       assert_select "input.form-control[name='filters[description][value]']"
-      assert_select "input.form-control[name='filters[additional_notes][value]']"
+      assert_select "input.form-control[type='text'][name='filters[additional_notes][value]']"
     end
     assert_select ".offcanvas-body input.btn.btn-primary[type='submit'][value='Apply Filters']", count: 1
     assert_select ".offcanvas-body button.btn.btn-secondary[name='clear_filters']", text: "Clear Filters"
@@ -690,16 +690,19 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name='navigation'][value='#{token}']"
     assert_select "a[href='#{view_path}']", text: "Cancel"
 
+    notes = "Updated view notes.\nSecond line."
     patch content_url(@matching_content), params: {
       return_to_view: "1", navigation: token,
-      content: { title: "Updated view title", description: "Updated view description" }
+      content: { title: "Updated view title", description: "Updated view description", additional_notes: notes }
     }, headers: TURBO_STREAM_HEADERS
     assert_response :success
     assert_equal "Updated view title", @matching_content.reload.title
+    assert_equal notes, @matching_content.additional_notes
     assert_select "turbo-stream[action='refresh']", count: 0
     assert_select "turbo-stream[action='replace'][target='modal'] template turbo-frame#modal" do
       assert_select ".modal-title", text: "Updated view title"
       assert_select "textarea#content-view-description[disabled]", text: "Updated view description"
+      assert_select "textarea#content-view-additional-notes[disabled]", text: notes
       assert_select "a[href='#{content_path(@other_content, navigation: token)}']", text: "Next"
     end
   end
@@ -757,7 +760,10 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     assert_no_difference("Content.count") do
       assert_difference("ContentDraft.count", 1) do
         post save_draft_contents_url, params: {
-          content: { title: "Partial content", display_title: "", description: "Notes", year_of_publication: "2025", metadatum_ids: [ @history.id ], user_id: foreign_id },
+          content: {
+            title: "Partial content", display_title: "", description: "Notes", year_of_publication: "2025",
+            additional_notes: "Draft notes", metadatum_ids: [ @history.id ], user_id: foreign_id
+          },
           submission_errors: [ "Untrusted errors" ]
         }
       end
@@ -767,6 +773,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     refute_equal foreign_id, draft.user_id
     assert_empty draft.submission_errors
     assert_equal "2025", draft.form_data["year_of_publication"]
+    assert_equal "Draft notes", draft.form_data["additional_notes"]
     assert_redirected_to new_content_path(draft_id: draft.id)
     follow_redirect!
     assert_response :success
@@ -775,6 +782,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "input#content_title[value='Partial content']"
     assert_select "input#content_display_title[value='']"
     assert_select "textarea#content_description", text: "Notes"
+    assert_select "textarea#content_additional_notes", text: "Draft notes"
     assert_select "input#content_year_of_publication[value='2025']"
     assert_select "input[name='content[metadatum_ids][]'][value='#{@history.id}'][checked]"
     assert_select "button[formaction='#{save_draft_contents_path}'][formnovalidate]", text: "Save as Draft"
@@ -884,7 +892,10 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
         perform_enqueued_jobs do
           post contents_url, params: {
             draft_id: draft.id,
-            content: { title: "Published draft", display_title: "Published display", description: "Published description" }
+            content: {
+              title: "Published draft", display_title: "Published display", description: "Published description",
+              additional_notes: "Published notes"
+            }
           }, headers: TURBO_STREAM_HEADERS
         end
       end
@@ -892,6 +903,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "turbo-stream[action='refresh']"
     published = Content.find_by!(title: "Published draft")
+    assert_equal "Published notes", published.additional_notes
     assert_equal blob, published.file.blob
     assert_equal file_fixture("document.pdf").binread, published.file.download
   end
@@ -979,6 +991,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action='#{content_path(@matching_content)}'][data-turbo-frame='modal']" do
       assert_select "input[name='content[title]'][value='#{@matching_content.title}']"
       assert_select "textarea[name='content[description]']", text: @matching_content.description
+      assert_select "textarea[name='content[additional_notes]']", text: @matching_content.additional_notes
       assert_select "#content-form-metadata-type-#{@metadata_type.id}-metadatum-#{@history.id}-badge", text: @history.name
       assert_select "#content-form-metadata-type-#{@metadata_type.id}-metadatum-#{@science.id}-badge", text: @science.name
       assert_select "input[type='file'][name='content[file]']", count: 0
@@ -1898,7 +1911,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     @matching_content.update_columns(
       description: "Bravo",
       year_of_publication: 2025,
-      additional_notes: 2,
+      additional_notes: "Bravo notes",
       created_at: second_time,
       updated_at: second_time
     )
@@ -1912,7 +1925,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
     third_content.update_columns(
       description: "alpha",
       year_of_publication: 2024,
-      additional_notes: 1,
+      additional_notes: "alpha notes",
       created_at: third_time,
       updated_at: first_time
     )
@@ -2353,7 +2366,7 @@ class ContentsControllerTest < ActionDispatch::IntegrationTest
       display_title: display_title,
       description: description,
       year_of_publication: 2026,
-      additional_notes: 1
+      additional_notes: "Additional content details"
     )
     content.file.attach(
       io: StringIO.new(bytes),

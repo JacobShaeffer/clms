@@ -183,10 +183,10 @@ selection and must be single directory names. Path separators (`/` and `\\`) and
 the names `.` and `..` are not allowed. Invalid names fail the build and leave
 any previous export intact.
 
-SQLite schema version `1` is recorded in `PRAGMA user_version`:
+SQLite schema version `2` is recorded in `PRAGMA user_version`:
 
 - `content`: `id`, `title`, `description`, `file_name`, `file_size` (bytes),
-  `year_of_publication`, and `additional_notes`. `title` uses the display title
+  `year_of_publication`, and `additional_notes` (text). `title` uses the display title
   with the catalog title as fallback. There are no legacy rights, copyright,
   keyword, or manufactured publication-date columns.
 - `folder` and `content_folder` follow the example's hierarchy and placement

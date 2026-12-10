@@ -50,6 +50,7 @@ class DemoDataSeederTest < ActiveSupport::TestCase
   def assert_contents
     assert_equal DemoDataSeeder::CONTENT_COUNT, Content.count
     assert_equal DemoDataSeeder::CONTENT_COUNT, Content.joins(:file_attachment).count
+    assert_equal "Use alongside other First Aid resources.", Content.order(:title).first.additional_notes
 
     blobs = Content.includes(file_attachment: :blob).map { |content| content.file.blob }
     assert_equal DemoDataSeeder::CONTENT_COUNT, blobs.map { |blob| blob.filename.to_s.downcase }.uniq.length

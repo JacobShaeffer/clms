@@ -153,7 +153,7 @@ class DemoDataSeeder
       display_title: "#{topic_name} Resource #{topic_sequence}",
       description:,
       year_of_publication: 2000 + (content_number % 26),
-      additional_notes: content_number % 4
+      additional_notes: "Use alongside other #{topic_name} resources."
     )
     content.file.attach(
       io: StringIO.new(pdf_bytes(title:, description:)),

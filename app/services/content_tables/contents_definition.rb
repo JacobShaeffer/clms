@@ -142,7 +142,7 @@ module ContentTables
         text_content_column("display_title", "Display Title"),
         text_content_column("description", "Description"),
         number_content_column("year_of_publication", "Year of Publication"),
-        number_content_column("additional_notes", "Additional Notes"),
+        text_content_column("additional_notes", "Additional Notes"),
         date_content_column("created_at", "Date Created"),
         date_content_column("updated_at", "Date Updated"),
         added_by_column

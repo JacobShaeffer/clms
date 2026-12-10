@@ -39,6 +39,7 @@ class RealWorldDataSeeder
     :filename,
     :description,
     :year_of_publication,
+    :additional_notes,
     :declared_size,
     :content_type,
     :metadata
@@ -126,6 +127,7 @@ class RealWorldDataSeeder
       filename:,
       description:,
       year_of_publication: optional_integer(csv_row["Year Published"], "Year Published", row_number),
+      additional_notes: normalized_text(csv_row["Additional Notes"]).presence,
       declared_size: required_integer(csv_row["Filesize"], "Filesize", row_number),
       content_type:,
       metadata: METADATA_TYPE_NAMES.to_h do |type_name|
@@ -334,7 +336,8 @@ class RealWorldDataSeeder
         title: row.title,
         display_title: row.display_title,
         description: row.description,
-        year_of_publication: row.year_of_publication
+        year_of_publication: row.year_of_publication,
+        additional_notes: row.additional_notes
       )
       content.file.attach(
         io: file,

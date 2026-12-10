@@ -28,6 +28,11 @@
   </div>
 
   <div class="mb-3">
+    <label class="form-label" for="content-view-additional-notes">Additional Notes</label>
+    <textarea id="content-view-additional-notes" class="form-control" rows="4" disabled><%= content.additional_notes %></textarea>
+  </div>
+
+  <div class="mb-3">
     <label class="form-label" for="content-view-filename">File</label>
     <%= tag.input id: "content-view-filename",
       type: "text",

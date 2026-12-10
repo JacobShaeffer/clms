@@ -2,12 +2,12 @@ require "sqlite3"
 
 module LibraryBuilds
   class SqliteWriter
-    SCHEMA_VERSION = 1
+    SCHEMA_VERSION = 2
     SCHEMA = <<~SQL
       CREATE TABLE content (
         id INTEGER PRIMARY KEY, title TEXT NOT NULL, description TEXT,
         file_name TEXT NOT NULL, file_size INTEGER NOT NULL,
-        year_of_publication INTEGER, additional_notes INTEGER
+        year_of_publication INTEGER, additional_notes TEXT
       );
       CREATE TABLE folder (
         id INTEGER PRIMARY KEY, folder_name TEXT NOT NULL, logo TEXT,

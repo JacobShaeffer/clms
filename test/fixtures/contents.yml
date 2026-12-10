@@ -6,7 +6,7 @@ one:
   display_title: MyString
   description: MyText
   year_of_publication: 1
-  additional_notes: 1
+  additional_notes: First content notes
 
 two:
   user: two
@@ -14,4 +14,4 @@ two:
   display_title: MyString
   description: MyText
   year_of_publication: 1
-  additional_notes: 1
+  additional_notes: Second content notes

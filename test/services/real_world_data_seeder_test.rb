@@ -50,6 +50,7 @@ class RealWorldDataSeederTest < ActiveSupport::TestCase
         display_title: " First display title ",
         filename: "First Guide.pdf",
         description: " First description. ",
+        additional_notes: " Includes a glossary.\nAvailable in العربية. ",
         bytes: pdf,
         declared_size: pdf.bytesize + 7,
         metadata: {
@@ -93,6 +94,8 @@ class RealWorldDataSeederTest < ActiveSupport::TestCase
     second = Content.find_by!(title: "Second video")
     assert_equal "First display title", first.display_title
     assert_equal "First description.", first.description
+    assert_equal "Includes a glossary.\nAvailable in العربية.", first.additional_notes
+    assert_nil second.additional_notes
     assert_equal 2026, first.year_of_publication
     assert_nil second.year_of_publication
     assert_equal "First Guide.pdf", first.file.filename.to_s
@@ -230,6 +233,7 @@ class RealWorldDataSeederTest < ActiveSupport::TestCase
     display_title: "Guide display title",
     filename: "Guide.pdf",
     description: "Guide description.",
+    additional_notes: nil,
     bytes: "%PDF-guide",
     declared_size: nil,
     year: 2026,
@@ -240,6 +244,7 @@ class RealWorldDataSeederTest < ActiveSupport::TestCase
       "Display Title" => display_title,
       "File Name" => filename,
       "Description" => description,
+      "Additional Notes" => additional_notes,
       "Year Published" => year,
       "Filesize" => declared_size || bytes.bytesize,
       **metadata
@@ -250,7 +255,7 @@ class RealWorldDataSeederTest < ActiveSupport::TestCase
     CSV.open(
       @csv_path,
       "wb",
-      headers: RealWorldDataSeeder::REQUIRED_HEADERS,
+      headers: RealWorldDataSeeder::REQUIRED_HEADERS + [ "Additional Notes" ],
       write_headers: true
     ) do |csv|
       rows.each { |row| csv << row }

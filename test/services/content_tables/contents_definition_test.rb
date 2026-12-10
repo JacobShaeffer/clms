@@ -11,7 +11,7 @@ class ContentTables::ContentsDefinitionTest < ActiveSupport::TestCase
       display_title: "First Display",
       description: "Hydrology notes",
       year_of_publication: 2025,
-      additional_notes: 2,
+      additional_notes: "Includes watershed maps",
       created_at: Time.zone.local(2026, 1, 2),
       updated_at: Time.zone.local(2026, 1, 3)
     )
@@ -20,7 +20,7 @@ class ContentTables::ContentsDefinitionTest < ActiveSupport::TestCase
       display_title: "River Display",
       description: "Geology notes",
       year_of_publication: 2026,
-      additional_notes: 1,
+      additional_notes: "Companion field guide",
       created_at: Time.zone.local(2026, 1, 1),
       updated_at: Time.zone.local(2026, 1, 4)
     )
@@ -111,6 +111,7 @@ class ContentTables::ContentsDefinitionTest < ActiveSupport::TestCase
 
   test "built-in content filters apply text number date range and added-by values" do
     assert_equal [ @first.id ], relation_for(filters: { "description" => { "value" => "hydrology" } }).ids
+    assert_equal [ @first.id ], relation_for(filters: { "additional_notes" => { "value" => "WATERSHED" } }).ids
     assert_equal [ @first.id ], relation_for(filters: { "year_of_publication" => { "value" => 2025 } }).ids
     assert_equal [ @first.id ], relation_for(filters: {
       "created_at" => { "from" => "2026-01-02", "to" => "2026-01-02" }
